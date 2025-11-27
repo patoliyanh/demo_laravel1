@@ -12,7 +12,7 @@ Route::post('/register',[AuthController::class, 'register']);
 Route::post('/login',[AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function(){
-    Route::put('/update/{user}',[AuthController::class, 'update']);
+    Route::put('/users/{user}',[AuthController::class, 'update']);
     Route::delete('/delete/{user}',[AuthController::class, 'destroy']);
     Route::post('/logout',[AuthController::class, 'logout']);
     Route::get('/users',[AuthController::class, 'index']);
