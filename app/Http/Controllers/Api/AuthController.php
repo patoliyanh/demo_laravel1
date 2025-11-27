@@ -22,11 +22,12 @@ class AuthController extends Controller
             'lname' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
             'password' => 'required|string|min:6',
-            'phone' => 'nullable|string',
-            'dob' => 'nullable|date',
-            'gender'=>'nullable|in:male,female',
-            'image' => 'nullable|image|max:2048',
+            'phone' => 'required|numeric|digits:10',
+            'dob' => 'required|date',
+            'gender' => 'required|in:male,female',
+            'image' => 'required|mimes:png,jpg,jpeg|image|max:2048',
         ]);
+
 
         if ($request->hasFile('image')) {
             $validated['image'] = $request->file('image')->store('uploads', 'public');
@@ -35,10 +36,12 @@ class AuthController extends Controller
         $validated['password'] = bcrypt($validated['password']);
 
         $user = User::create($validated);
-        // $user->image=$user->image?asset('storage/uploads'.$user->image):null;
 
-        try { SendWelcomeEmail::dispatch($user); } catch (\Exception $e){}
-         return response()->json([
+        try {
+            SendWelcomeEmail::dispatch($user);
+        } catch (\Exception $e) {
+        }
+        return response()->json([
             'message' => 'User registered successfully',
             'user' => $user,
         ], 201);
@@ -69,42 +72,46 @@ class AuthController extends Controller
         $request->user()->currentAccessToken()->delete();
         return response()->json(['message' => 'Logged out successfully']);
     }
-    public function index(){
+    public function index()
+    {
         return response()->json(User::all());
     }
 
-public function update(Request $request, User $user)
-{
-    $validated = $request->validate([
-        'fname'   => 'required|string',
-        'lname'   => 'required|string',
-        'email'   => 'required|email|unique:users,email,' . $user->id,
-        'phone'   => 'nullable|string',
-        'dob'     => 'nullable|date',
-        'gender'  => 'required|in:female,male',
-        'image'   => 'nullable|image|max:2048',
-        'password'=> 'nullable|string|min:6',
-    ]);
-    if ($request->hasFile('image')) {
-        if ($user->image) {
-            Storage::disk('public')->delete($user->image);
+    public function update(Request $request, User $user)
+    {
+        $validated = $request->validate([
+            'fname'   => 'required|string',
+            'lname'   => 'required|string',
+            'email'   => 'required|email|unique:users,email,' . $user->id,
+            'phone'   => 'required|string',
+            'dob'     => 'required|date',
+            'gender'  => 'required|in:female,male',
+            'image'   => 'required|image|max:2048',
+            'password'=> 'required|string|min:6',
+        ]);
+
+        if ($request->hasFile('image')) {
+            if ($user->image) {
+                Storage::disk('public')->delete($user->image);
+            }
+
+            $validated['image'] = $request->file('image')->store('uploads', 'public');
         }
+        $validated['image'] = $request->image;
+        if (!empty($validated['password'])) {
+            $validated['password'] = bcrypt($validated['password']);
+        } else {
+            unset($validated['password']);
+        }
+        $user->update($validated);
 
-        $validated['image'] = $request->file('image')->store('uploads', 'public');
+        return response()->json(['success' => true]);
     }
-    if (!empty($validated['password'])) {
-        $validated['password'] = bcrypt($validated['password']);
-    } else {
-        unset($validated['password']);
-    }
-    $user->update($validated);
 
-    return response()->json(['success' => true]);
-}
-
-    public function destroy(User $user){
-        if($user->image) Storage::disk('public')->delete($user->image);
+    public function destroy(User $user)
+    {
+        if ($user->image) Storage::disk('public')->delete($user->image);
         $user->delete();
-        return response()->json(['message'=>'User deleted']);
+        return response()->json(['message' => 'User deleted']);
     }
 }

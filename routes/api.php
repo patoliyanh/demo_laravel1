@@ -8,12 +8,12 @@ use App\Http\Controllers\Api\AuthController;
 //     return $request->user();
 // })->middleware('auth:sanctum');
 
-Route::post('/register',[AuthController::class, 'register']);
-Route::post('/login',[AuthController::class, 'login']);
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
 
-Route::middleware('auth:sanctum')->group(function(){
-    Route::put('/users/{user}',[AuthController::class, 'update']);
-    Route::delete('/delete/{user}',[AuthController::class, 'destroy']);
-    Route::post('/logout',[AuthController::class, 'logout']);
-    Route::get('/users',[AuthController::class, 'index']);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::post('/users/{user}', [AuthController::class, 'update']);
+    Route::delete('/delete/{user}', [AuthController::class, 'destroy']);
+    Route::post('/logout', [AuthController::class, 'logout']);
+    Route::get('/users', [AuthController::class, 'index']);
 });
