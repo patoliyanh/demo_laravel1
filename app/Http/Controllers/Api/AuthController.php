@@ -76,6 +76,11 @@ class AuthController extends Controller
     {
         return response()->json(User::all());
     }
+    public function edit(User $user){
+
+        return response()->json($user);
+
+    }
 
     public function update(Request $request, User $user)
     {
@@ -86,8 +91,8 @@ class AuthController extends Controller
             'phone'   => 'required|string',
             'dob'     => 'required|date',
             'gender'  => 'required|in:female,male',
-            'image'   => 'required|image|max:2048',
-            'password'=> 'required|string|min:6',
+            'image'   => 'nullable|image|max:2048',
+            'password'=> 'nullable|string|min:6',
         ]);
 
         if ($request->hasFile('image')) {
@@ -97,7 +102,6 @@ class AuthController extends Controller
 
             $validated['image'] = $request->file('image')->store('uploads', 'public');
         }
-        $validated['image'] = $request->image;
         if (!empty($validated['password'])) {
             $validated['password'] = bcrypt($validated['password']);
         } else {

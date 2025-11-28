@@ -13,6 +13,7 @@ Route::post('/login', [AuthController::class, 'login']);
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/users/{user}', [AuthController::class, 'update']);
+    Route::get('/edit/{user}',[AuthController::class, 'edit']);
     Route::delete('/delete/{user}', [AuthController::class, 'destroy']);
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/users', [AuthController::class, 'index']);
