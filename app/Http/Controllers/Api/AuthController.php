@@ -36,15 +36,12 @@ class AuthController extends Controller
         $validated['password'] = bcrypt($validated['password']);
 
         $user = User::create($validated);
+        SendWelcomeEmail::dispatch($user);
 
-        try {
-            SendWelcomeEmail::dispatch($user);
-        } catch (\Exception $e) {
-        }
         return response()->json([
             'message' => 'User registered successfully',
             'user' => $user,
-        ], 201);
+        ], 200);
     }
     public function login(Request $request)
     {
@@ -76,10 +73,10 @@ class AuthController extends Controller
     {
         return response()->json(User::all());
     }
-    public function edit(User $user){
+    public function edit(User $user)
+    {
 
         return response()->json($user);
-
     }
 
     public function update(Request $request, User $user)
@@ -91,8 +88,8 @@ class AuthController extends Controller
             'phone'   => 'required|string',
             'dob'     => 'required|date',
             'gender'  => 'required|in:female,male',
-            'image'   => 'nullable|image|max:2048',
-            'password'=> 'nullable|string|min:6',
+            'image'   => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
+            'password' => 'nullable|string|min:6',
         ]);
 
         if ($request->hasFile('image')) {
